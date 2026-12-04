@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+  <title>
+   Environment Health Score
+  </title>
+  <style>
+   :root {
+  --green:#087f4f;
+  --green2:#16a05f;
+  --dark:#073b2a;
+  --mint:#eafaf3;
+  --line:#d8eee4;
+  --bg:#f2fbf8;
+  --text:#173b31;
+  --muted:#648078;
+  --white:#fff;
+  --shadow:0 8px 25px rgba(9,91,62,.08);
+}
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+html {
+  scroll-behavior:smooth;
+}
+body {
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:14px;
+}
+button,input,textarea {
+  font:inherit;
+}
+a {
+  text-decoration:none;
+  color:inherit;
+}
+.nav {
+  height:66px;
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 3.5%;
+  position:sticky;
+  top:0;
+  z-index:50;
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:16px;
+  font-weight:800;
+  color:#123e31;
+}
+.leaf {
+  width:28px;
+  height:28px;
+  border-radius:50% 0 50% 0;
+  background:linear-gradient(135deg,#6ed34c,#0c9256);
+  transform:rotate(-20deg);
+  position:relative;
+}
+.leaf:after {
+  content:"";
+  position:absolute;
+  width:2px;
+  height:18px;
+  background:#fff;
+  left:14px;
+  top:5px;
+  transform:rotate(35deg);
+  opacity:.8;
+}
+.navlinks {
+  display:flex;
+  gap:28px;
+  font-size:12px;
+  color:#28584a;
+  font-weight:600;
+}
+.navlinks a:hover {
+  color:var(--green);
+}
+.page {
+  display:none;
+  min-height:calc(100vh - 66px);
+}
+.page.active {
+  display:block;
+}
+.hero {
+  min-height:530px;
+  background:linear-gradient(90deg,rgba(244,255,250,.98) 0%,rgba(244,255,250,.88) 42%,rgba(219,249,238,.3) 100%),radial-gradient(circle at 80% 30%,#9fe7cb 0 8%,transparent 24%),linear-gradient(135deg,#bdebd8,#eaf8f2);
+  position:relative;
+  overflow:hidden;
+  padding:78px 7% 50px;
+}
+.hero:before {
+  content:"";
+  position:absolute;
+  right:-5%;
+  bottom:-20%;
+  width:62%;
+  height:90%;
+  background:radial-gradient(ellipse,#58b97f 0 22%,#25815d 23% 40%,#0d5c42 41% 55%,transparent 56%);
+  opacity:.32;
+}
+.hero:after {
+  content:"🌍  🌿  🌿";
+  position:absolute;
+  right:7%;
+  top:22%;
+  font-size:110px;
+  filter:saturate(1.2);
+  opacity:.78;
+  transform:rotate(-4deg);
+}
+.hero-content {
+  position:relative;
+  z-index:2;
+  max-width:540px;
+}
+.hero h1 {
+  font-size:52px;
+  line-height:1.08;
+  color:#096b4d;
+  margin:0 0 22px;
+  font-weight:800;
+}
+.hero h1 span {
+  display:block;
+  color:#123e31;
+}
+.hero h2 {
+  font-size:21px;
+  line-height:1.4;
+  margin-bottom:16px;
+  color:#123e31;
+}
+.hero p {
+  max-width:480px;
+  line-height:1.7;
+  color:#4f7065;
+  margin-bottom:28px;
+}
+.primary {
+  background:linear-gradient(90deg,#07864e,#18a862);
+  border:0;
+  color:#fff;
+  padding:13px 24px;
+  border-radius:25px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 8px 20px rgba(5,128,76,.2);
+}
+.hero-features {
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:110px;
+  background:rgba(255,255,255,.94);
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  z-index:3;
+  border-top:1px solid #d6eee3;
+}
+.feature {
+  text-align:center;
+  padding:20px;
+  border-right:1px solid #e1eee9;
+}
+.feature:last-child {
+  border:0;
+}
+.feature .fi {
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  margin:0 auto 7px;
+  background:#e5f8ef;
+  font-size:21px;
+}
+.feature:nth-child(2) .fi {
+  background:#e8f7ff;
+}
+.feature:nth-child(3) .fi {
+  background:#e9f8e9;
+}
+.feature h4 {
+  font-size:13px;
+  margin-bottom:2px;
+}
+.feature p {
+  font-size:10px;
+  color:#6a8279;
+}
+.container {
+  padding:35px 4%;
+  max-width:1500px;
+  margin:auto;
+}
+.title {
+  margin-bottom:24px;
+}
+.title h1 {
+  font-size:27px;
+  color:#123e31;
+  margin-bottom:5px;
+}
+.title p {
+  color:#688178;
+  font-size:12px;
+}
+.calc-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+.card {
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:9px;
+  box-shadow:var(--shadow);
+}
+.calc-card {
+  padding:24px;
+}
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px 24px;
+}
+.input-group {
+  display:grid;
+  grid-template-columns:38px 1fr;
+  gap:10px;
+  align-items:end;
+}
+.iconbox {
+  width:38px;
+  height:38px;
+  border-radius:8px;
+  background:#ecfaf4;
+  display:grid;
+  place-items:center;
+  color:#087f4f;
+  font-size:19px;
+}
+label {
+  font-size:11px;
+  color:#385c50;
+  font-weight:700;
+  display:block;
+  margin-bottom:6px;
+}
+input,textarea {
+  width:100%;
+  border:1px solid #d5e8df;
+  border-radius:6px;
+  padding:10px 11px;
+  outline:0;
+  color:#31574b;
+  background:#fff;
+}
+input:focus,textarea:focus {
+  border-color:#19a56a;
+  box-shadow:0 0 0 3px rgba(25,165,106,.08);
+}
+.calc-btn {
+  display:block;
+  margin:25px auto 0;
+  padding:11px 30px;
+  border-radius:6px;
+}
+.location-card {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  padding:18px 22px;
+  margin-bottom:18px;
+  border-left:4px solid var(--green2);
+}
+.location-card strong {
+  display:block;
+  color:var(--dark);
+  font-size:13px;
+  margin-bottom:4px;
+}
+.location-card p {
+  color:var(--muted);
+  font-size:11px;
+}
+.location-card button {
+  flex:none;
+}
+.notice {
+  margin-top:17px;
+  background:#f2faff;
+  border:1px solid #cce9fb;
+  padding:12px;
+  border-radius:6px;
+  color:#527486;
+  font-size:10px;
+}
+.results-layout {
+  display:grid;
+  grid-template-columns:1.4fr .8fr;
+  gap:18px;
+}
+.result-main {
+  padding:22px;
+}
+.score-area {
+  display:grid;
+  grid-template-columns:150px 1fr;
+  gap:25px;
+  align-items:center;
+}
+.ring {
+  width:145px;
+  height:145px;
+  border-radius:50%;
+  background:conic-gradient(#13a05d 0 82%,#d8eee4 82%);
+  display:grid;
+  place-items:center;
+  position:relative;
+}
+.ring:after {
+  content:"";
+  position:absolute;
+  width:112px;
+  height:112px;
+  background:#fff;
+  border-radius:50%;
+}
+.ring-text {
+  position:relative;
+  z-index:2;
+  text-align:center;
+}
+.ring-text strong {
+  display:block;
+  font-size:34px;
+  color:#173b31;
+}
+.ring-text small {
+  font-size:10px;
+  color:#688178;
+}
+.result-title {
+  font-size:14px;
+  font-weight:800;
+  margin-bottom:8px;
+}
+.good {
+  display:inline-block;
+  background:#c9f4dc;
+  color:#087f4f;
+  border-radius:14px;
+  padding:5px 18px;
+  font-weight:800;
+  margin-bottom:10px;
+}
+.result-desc {
+  font-size:11px;
+  color:#60786f;
+  line-height:1.7;
+}
+.recommend {
+  padding:18px;
+}
+.recommend h3 {
+  font-size:12px;
+  color:#087f4f;
+  margin-bottom:10px;
+}
+.recommend li {
+  list-style:none;
+  font-size:10px;
+  color:#547168;
+  margin:9px 0;
+}
+.recommend li:before {
+  content:"✓";
+  background:#21a765;
+  color:#fff;
+  border-radius:50%;
+  padding:1px 4px;
+  margin-right:6px;
+}
+.params {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin-top:18px;
+}
+.param {
+  padding:15px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:8px;
+  box-shadow:var(--shadow);
+}
+.param-head {
+  display:flex;
+  gap:6px;
+  align-items:center;
+  font-size:10px;
+  font-weight:700;
+}
+.param-value {
+  font-size:18px;
+  font-weight:800;
+  margin:8px 0 4px;
+}
+.pill {
+  display:inline-block;
+  font-size:9px;
+  background:#c9f4dc;
+  color:#087f4f;
+  padding:3px 8px;
+  border-radius:10px;
+  font-weight:800;
+}
+.range {
+  font-size:8px;
+  color:#7d928b;
+  margin-top:5px;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+  margin-bottom:20px;
+}
+.stat {
+  padding:17px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:8px;
+}
+.stat small {
+  color:#6c827a;
+  font-size:10px;
+}
+.stat strong {
+  display:block;
+  font-size:24px;
+  color:#087f4f;
+  margin-top:6px;
+}
+.chart-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+.chart {
+  padding:18px;
+}
+.chart h3 {
+  font-size:11px;
+  margin-bottom:13px;
+}
+.bars {
+  height:155px;
+  display:flex;
+  align-items:flex-end;
+  gap:13px;
+  border-bottom:1px solid #dbece5;
+  padding:0 8px;
+}
+.bar {
+  flex:1;
+  border-radius:5px 5px 0 0;
+  background:#55b9e8;
+  position:relative;
+  min-width:15px;
+}
+.bar:nth-child(1) {
+  background:#25a96a;
+}
+.bar:nth-child(2) {
+  background:#8bd34f;
+}
+.bar:nth-child(3) {
+  background:#4a9fdf;
+}
+.bar:nth-child(4) {
+  background:#71c6e7;
+}
+.bar:nth-child(5) {
+  background:#6eabdb;
+}
+.bar:nth-child(6) {
+  background:#74c6df;
+}
+.bar:nth-child(7) {
+  background:#62aee0;
+}
+.bar span {
+  position:absolute;
+  bottom:-18px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:8px;
+  color:#789087;
+}
+.linechart {
+  height:155px;
+  position:relative;
+  border-bottom:1px solid #dbece5;
+}
+.linechart svg {
+  width:100%;
+  height:100%;
+}
+.history-table {
+  width:100%;
+  border-collapse:collapse;
+}
+.history-table th,.history-table td {
+  font-size:10px;
+  padding:11px 8px;
+  border-bottom:1px solid #e6f0ec;
+  text-align:center;
+}
+.history-table th {
+  background:#f3faf7;
+  color:#44685b;
+}
+.delete {
+  border:0;
+  background:#fff0f0;
+  color:#e34d4d;
+  border-radius:4px;
+  padding:4px 7px;
+  cursor:pointer;
+}
+.about-grid {
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:18px;
+}
+.about-image {
+  height:250px;
+  border-radius:8px;
+  background:linear-gradient(135deg,#9edfc5,#d8f7e9);
+  display:grid;
+  place-items:center;
+  font-size:95px;
+}
+.about-content {
+  padding:20px;
+}
+.about-content h3 {
+  font-size:13px;
+  color:#087f4f;
+  margin-bottom:10px;
+}
+.about-content p,.about-content li {
+  font-size:10px;
+  color:#5e766d;
+  line-height:1.8;
+}
+.about-content ul {
+  padding-left:15px;
+}
+.tech-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+  margin-top:18px;
+}
+.tech {
+  text-align:center;
+  padding:15px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:7px;
+}
+.tech b {
+  display:block;
+  font-size:22px;
+  margin-bottom:5px;
+}
+.tech span {
+  font-size:9px;
+  color:#61786f;
+}
+.contact-grid {
+  display:grid;
+  grid-template-columns:.7fr 1.2fr .7fr;
+  gap:18px;
+}
+.contact-card {
+  padding:20px;
+}
+.contact-item {
+  display:flex;
+  gap:10px;
+  margin:15px 0;
+  font-size:10px;
+  color:#607970;
+}
+.contact-item b {
+  display:block;
+  color:#153e32;
+  margin-bottom:3px;
+}
+.message-form {
+  display:grid;
+  gap:12px;
+}
+.admin-access {
+  max-width:520px;
+  margin:0 auto;
+}
+.admin-access form {
+  display:grid;
+  gap:12px;
+  margin-top:16px;
+}
+.admin-messages {
+  display:grid;
+  gap:14px;
+  margin-top:20px;
+}
+.message-item {
+  padding:18px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-left:4px solid var(--green2);
+  border-radius:6px;
+}
+.message-item h3 {
+  font-size:14px;
+  color:var(--dark);
+  margin-bottom:6px;
+}
+.message-item p {
+  font-size:12px;
+  color:var(--muted);
+  white-space:pre-wrap;
+  margin-top:10px;
+}
+.message-meta {
+  font-size:11px;
+  color:var(--muted);
+}
+.form-row {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+textarea {
+  height:100px;
+  resize:none;
+}
+.send {
+  width:100%;
+  margin-top:12px;
+}
+.quote {
+  text-align:center;
+  padding:25px;
+}
+.quote .earth {
+  font-size:70px;
+}
+.quote h3 {
+  color:#087f4f;
+  font-size:15px;
+}
+.quote p {
+  font-size:10px;
+  color:#71877f;
+}
+.formula-grid {
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:18px;
+}
+.codebox {
+  background:#f8fcfa;
+  border:1px solid var(--line);
+  padding:20px;
+  border-radius:8px;
+  min-height:260px;
+}
+.codebox pre {
+  font-size:11px;
+  color:#31584b;
+  white-space:pre-wrap;
+}
+.formula-table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:10px;
+}
+.formula-table th,.formula-table td {
+  padding:9px;
+  border-bottom:1px solid #e1eee8;
+  text-align:left;
+}
+.formula-table th {
+  background:#eff9f4;
+}
+.footer {
+  background:#006b58;
+  color:#fff;
+  padding:13px 4%;
+  font-size:9px;
+  display:flex;
+  justify-content:space-between;
+}
+@media(max-width:900px) {
+  .nav {
+    padding:10px 4%;
+    height:auto;
+  }
+  .navlinks {
+    gap:12px;
+    overflow:auto;
+    white-space:nowrap;
+  }
+  .hero {
+    padding-bottom:125px;
+  }
+  .hero h1 {
+    font-size:42px;
+  }
+  .hero:after {
+    right:-10%;
+    opacity:.35;
+  }
+  .calc-grid,.results-layout,.about-grid,.contact-grid,.formula-grid,.chart-grid {
+    grid-template-columns:1fr;
+  }
+  .params,.stats {
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+@media(max-width:600px) {
+  .hero h1 {
+    font-size:35px;
+  }
+  .hero-features {
+    grid-template-columns:repeat(2,1fr);
+    height:auto;
+  }
+  .feature {
+    padding:12px;
+  }
+  .form-grid {
+    grid-template-columns:1fr;
+  }
+  .score-area {
+    grid-template-columns:1fr;
+    text-align:center;
+  }
+  .ring {
+    margin:auto;
+  }
+  .params,.stats {
+    grid-template-columns:1fr 1fr;
+  }
+  .tech-grid {
+    grid-template-columns:repeat(2,1fr);
+  }
+  .footer {
+    display:block;
+    text-align:center;
+  }
+  .footer span {
+    display:block;
+    margin-top:5px;
+  }
+}
+:root {
+  --green:#176b4a;
+  --green2:#2c9566;
+  --dark:#173d32;
+  --mint:#edf5ef;
+  --line:#dce7df;
+  --bg:#f6f8f5;
+  --text:#20372f;
+  --muted:#6c7d74;
+  --shadow:0 10px 28px rgba(32,55,47,.07);
+}
+body {
+  font-family:"Trebuchet MS",Arial,sans-serif;
+  color:var(--text);
+  font-size:15px;
+  line-height:1.5;
+}
+.nav {
+  height:72px;
+  padding:0 max(5%,calc((100% - 1320px)/2));
+  box-shadow:0 2px 12px rgba(20,55,40,.04);
+}
+.brand {
+  font-family:Georgia,serif;
+  font-size:18px;
+  color:var(--dark);
+}
+.leaf {
+  flex:none;
+}
+.navlinks {
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+}
+.navlinks a {
+  padding:9px 12px;
+  border-radius:5px;
+  transition:background .2s,color .2s;
+}
+.navlinks a:hover,.navlinks a[aria-current="page"] {
+  background:#edf5ef;
+  color:var(--green);
+}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible {
+  outline:3px solid #e5a648;
+  outline-offset:3px;
+}
+.page {
+  min-height:calc(100vh - 72px);
+}
+.page.active {
+  animation:page-in .35s ease both;
+}
+@keyframes page-in {
+  from {
+    opacity:0;
+    transform:translateY(7px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+.hero {
+  min-height:590px;
+  padding:90px 8% 150px;
+  background-image:linear-gradient(90deg,rgba(247,250,246,.97) 0%,rgba(247,250,246,.9) 38%,rgba(20,57,41,.13) 100%),url("https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=2000&q=85");
+  background-position:center;
+  background-size:cover;
+}
+.hero:before,.hero:after {
+  display:none;
+}
+.hero-content {
+  max-width:580px;
+}
+.hero h1 {
+  font-family:Georgia,serif;
+  font-size:62px;
+  line-height:1.02;
+  color:#176b4a;
+  margin-bottom:22px;
+}
+.hero h1 span {
+  color:#20372f;
+}
+.hero h2 {
+  font-size:22px;
+  line-height:1.4;
+  margin-bottom:14px;
+}
+.hero p {
+  font-size:15px;
+  max-width:470px;
+  line-height:1.75;
+  color:#4f675b;
+}
+.primary {
+  background:#176b4a;
+  border-radius:5px;
+  padding:13px 20px;
+  box-shadow:none;
+  transition:background .2s,transform .2s;
+}
+.primary:hover {
+  background:#10573b;
+  transform:translateY(-1px);
+}
+.hero-features {
+  height:108px;
+  background:rgba(255,255,255,.96);
+  border-color:rgba(220,231,223,.8);
+}
+.feature {
+  padding:15px;
+}
+.feature .fi {
+  width:36px;
+  height:36px;
+  border-radius:8px;
+  font-size:19px;
+}
+.feature h4 {
+  font-size:13px;
+}
+.feature p {
+  font-size:11px;
+}
+.container {
+  max-width:1320px;
+  padding:48px 5% 60px;
+}
+.title {
+  margin-bottom:28px;
+}
+.title h1 {
+  font-family:Georgia,serif;
+  font-size:32px;
+  color:var(--dark);
+  margin-bottom:8px;
+}
+.title p {
+  font-size:14px;
+  color:var(--muted);
+}
+.card,.param,.stat,.tech {
+  border-radius:6px;
+  box-shadow:var(--shadow);
+}
+.calc-card {
+  padding:28px;
+}
+.form-grid {
+  gap:22px 28px;
+}
+.input-group {
+  grid-template-columns:42px 1fr;
+  gap:12px;
+}
+.iconbox {
+  width:42px;
+  height:42px;
+  border-radius:6px;
+  background:#edf5ef;
+}
+label {
+  font-size:12px;
+  color:#40594c;
+  margin-bottom:7px;
+}
+input,textarea {
+  border-color:#d7e1da;
+  border-radius:5px;
+  padding:11px 12px;
+  color:var(--text);
+}
+input:focus,textarea:focus {
+  border-color:#2c9566;
+  box-shadow:0 0 0 3px rgba(44,149,102,.12);
+}
+.calc-btn {
+  margin-top:28px;
+  border-radius:5px;
+}
+.notice {
+  font-size:12px;
+  border-radius:5px;
+  background:#f0f6f8;
+  color:#456675;
+}
+.results-layout {
+  grid-template-columns:1.35fr .85fr;
+  gap:18px;
+}
+.result-main {
+  padding:28px;
+}
+.score-area {
+  grid-template-columns:160px 1fr;
+  gap:28px;
+}
+.ring {
+  width:150px;
+  height:150px;
+}
+.ring:after {
+  width:116px;
+  height:116px;
+}
+.ring-text strong {
+  font-family:Georgia,serif;
+  font-size:36px;
+}
+.result-title {
+  font-size:16px;
+}
+.good,.pill {
+  border-radius:4px;
+}
+.good {
+  padding:5px 12px;
+}
+.good.status-moderate,.pill.status-moderate {
+  background:#fff1c9;
+  color:#805b08;
+}
+.good.status-poor,.pill.status-poor {
+  background:#fbe2ce;
+  color:#914914;
+}
+.good.status-very-poor,.pill.status-very-poor {
+  background:#f9dddd;
+  color:#9c3636;
+}
+.result-desc {
+  font-size:13px;
+}
+.recommend {
+  padding:24px;
+}
+.recommend h3 {
+  font-size:15px;
+}
+.recommend li {
+  font-size:12px;
+  line-height:1.5;
+  margin:11px 0;
+}
+.params {
+  gap:14px;
+}
+.param {
+  padding:17px;
+}
+.param-head {
+  font-size:12px;
+}
+.param-value {
+  font-size:21px;
+}
+.range {
+  font-size:10px;
+}
+.stats {
+  gap:14px;
+}
+.stat {
+  padding:20px;
+}
+.stat small {
+  font-size:12px;
+}
+.stat strong {
+  font-family:Georgia,serif;
+  font-size:30px;
+}
+.chart {
+  padding:22px;
+  min-width:0;
+}
+.chart h3 {
+  font-size:14px;
+}
+.bars {
+  height:190px;
+  gap:10px;
+  padding:0 5px;
+  overflow:visible;
+}
+.bar {
+  min-width:0;
+  border-radius:3px 3px 0 0;
+}
+.bar span {
+  white-space:nowrap;
+  font-size:10px;
+  bottom:-23px;
+}
+.linechart {
+  height:175px;
+}
+.linechart svg {
+  overflow:visible;
+}
+.chart-legend {
+  display:flex;
+  gap:18px;
+  margin-top:14px;
+  color:var(--muted);
+  font-size:11px;
+}
+.chart-legend span {
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.legend-dot {
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#2c9566;
+}
+.legend-dot.pm {
+  background:#dc8650;
+}
+.chart-empty {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  color:var(--muted);
+  font-size:12px;
+  text-align:center;
+}
+.chart-empty[hidden] {
+  display:none;
+}
+.history-table th,.history-table td {
+  font-size:11px;
+  padding:12px 10px;
+  white-space:nowrap;
+}
+.history-table th {
+  position:sticky;
+  top:0;
+}
+.delete {
+  border-radius:4px;
+  padding:6px 9px;
+}
+.about-image {
+  min-height:300px;
+  height:auto;
+  background:linear-gradient(90deg,rgba(17,61,43,.05),rgba(17,61,43,.12)),url("https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=85") center/cover;
+  color:#fff;
+  text-shadow:0 2px 10px rgba(0,0,0,.3);
+}
+.about-content h3 {
+  font-size:15px;
+}
+.about-content p,.about-content li {
+  font-size:12px;
+}
+.tech-grid {
+  gap:12px;
+}
+.tech {
+  padding:16px;
+}
+.tech b {
+  font-family:Georgia,serif;
+  font-size:20px;
+}
+.tech span {
+  font-size:11px;
+}
+.contact-grid {
+  grid-template-columns:1.15fr .85fr;
+}
+.contact-card {
+  padding:24px;
+}
+.quote {
+  display:grid;
+  align-content:center;
+  justify-items:center;
+  background:#eaf3ec;
+}
+.quote .earth {
+  font-size:62px;
+}
+.quote p {
+  font-size:12px;
+  margin-top:5px;
+}
+.footer {
+  background:#173d32;
+  padding:18px 5%;
+  font-size:11px;
+}
+.toast {
+  position:fixed;
+  right:22px;
+  bottom:22px;
+  z-index:100;
+  background:#173d32;
+  color:#fff;
+  padding:13px 18px;
+  border-radius:5px;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  opacity:0;
+  transform:translateY(8px);
+  pointer-events:none;
+  transition:.2s;
+}
+.toast.visible {
+  opacity:1;
+  transform:translateY(0);
+}
+.auth-locked .navlinks {
+  display:none;
+}
+.account {
+  display:none;
+  align-items:center;
+  gap:12px;
+  font-size:12px;
+  color:var(--muted);
+}
+.account.visible {
+  display:flex;
+}
+.account button {
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--dark);
+  padding:7px 11px;
+  border-radius:4px;
+  cursor:pointer;
+}
+.login-wrap {
+  min-height:calc(100vh - 72px);
+  display:grid;
+  place-items:center;
+  padding:36px 5%;
+  background:linear-gradient(135deg,#edf5ef 0%,#f8faf6 55%,#e8f0e9 100%);
+}
+.login-card {
+  width:min(100%,440px);
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:32px;
+  box-shadow:var(--shadow);
+}
+.login-card h1 {
+  font:bold 29px Georgia,serif;
+  color:var(--dark);
+  margin-bottom:7px;
+}
+.login-card>p {
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:24px;
+}
+.login-card label {
+  margin:15px 0 7px;
+}
+.login-card select {
+  width:100%;
+  padding:11px 12px;
+  border:1px solid #d7e1da;
+  border-radius:5px;
+  background:#fff;
+  color:var(--text);
+  font:inherit;
+}
+.login-card .primary {
+  width:100%;
+  margin-top:22px;
+  border-radius:5px;
+}
+.login-error {
+  min-height:20px;
+  margin-top:12px;
+  color:#a33838;
+  font-size:12px;
+}
+.demo-accounts {
+  margin-top:16px;
+  padding:12px;
+  background:#f2f7f2;
+  border-left:3px solid #2c9566;
+  color:#51665a;
+  font-size:11px;
+  line-height:1.7;
+}
+@media(max-width:600px) {
+  .account {
+    width:100%;
+    justify-content:space-between;
+  }
+  .login-card {
+    padding:24px;
+  }
+  .location-card {
+    align-items:stretch;
+    flex-direction:column;
+  }
+  .location-card button {
+    width:100%;
+  }
+}
+@media(max-width:900px) {
+  .nav {
+    padding:12px 4%;
+    height:auto;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .navlinks {
+    gap:3px;
+  }
+  .hero {
+    padding:75px 6% 145px;
+  }
+  .hero h1 {
+    font-size:54px;
+  }
+  .results-layout,.about-grid,.contact-grid,.formula-grid,.chart-grid {
+    grid-template-columns:1fr;
+  }
+  .params,.stats {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:600px) {
+  .nav {
+    align-items:flex-start;
+  }
+  .brand {
+    font-size:16px;
+  }
+  .navlinks {
+    width:100%;
+    overflow-x:auto;
+    padding-bottom:3px;
+  }
+  .navlinks a {
+    padding:8px 10px;
+  }
+  .hero {
+    min-height:650px;
+    padding:62px 6% 205px;
+    background-position:58% center;
+  }
+  .hero h1 {
+    font-size:44px;
+  }
+  .hero h2 {
+    font-size:19px;
+  }
+  .hero p {
+    font-size:14px;
+  }
+  .hero-features {
+    height:184px;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .feature {
+    padding:12px 7px;
+  }
+  .container {
+    padding:34px 5% 48px;
+  }
+  .title h1 {
+    font-size:28px;
+  }
+  .calc-card {
+    padding:20px;
+  }
+  .form-grid {
+    grid-template-columns:1fr;
+    gap:17px;
+  }
+  .score-area {
+    grid-template-columns:1fr;
+    text-align:center;
+    gap:18px;
+  }
+  .ring {
+    margin:auto;
+  }
+  .params,.stats {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+  .param {
+    padding:12px;
+  }
+  .param-value {
+    font-size:18px;
+  }
+  .chart {
+    padding:16px;
+  }
+  .bars {
+    gap:6px;
+  }
+  .bar span {
+    font-size:8px;
+    transform:translateX(-50%) rotate(-35deg);
+    transform-origin:top center;
+    bottom:-31px;
+  }
+  .linechart {
+    height:145px;
+  }
+  .about-image {
+    min-height:220px;
+  }
+  .form-row {
+    grid-template-columns:1fr;
+  }
+  .footer {
+    display:block;
+    text-align:center;
+  }
+  .footer span {
+    display:block;
+    margin-top:5px;
+  }
+  .toast {
+    left:16px;
+    right:16px;
+    bottom:16px;
+    text-align:center;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior:auto;
+  }
+  .page.active {
+    animation:none;
+  }
+  *,*:before,*:after {
+    transition:none!important;
+  }
+}
+  </style>
+ </head>
+ <body>
+  <header class="nav" id="siteNav">
+   <a class="brand" href="#home" onclick="showPage('home',event)">
+    <span class="leaf">
+    </span>
+    Environment Health Score
+   </a>
+   <nav aria-label="Main navigation" class="navlinks">
+    <a aria-current="page" href="#home" onclick="showPage('home',event)">
+     Home
+    </a>
+    <a href="#about" onclick="showPage('about',event)">
+     About
+    </a>
+    <a href="#calculator" onclick="showPage('calculator',event)">
+     Calculator
+    </a>
+    <a href="#dashboard" onclick="showPage('dashboard',event)">
+     Dashboard
+    </a>
+    <a href="#history" onclick="showPage('history',event)">
+     History
+    </a>
+    <a href="#contact" onclick="showPage('contact',event)">
+     Contact
+    </a>
+    <a href="#adminInbox" onclick="showPage('adminInbox',event)">
+     Admin Inbox
+    </a>
+   </nav>
+  </header>
+  <main>
+   <section class="page active" id="home">
+    <div class="hero">
+     <div class="hero-content">
+      <h1>
+       Environment
+       <br/>
+       <span>
+        Health Score
+       </span>
+      </h1>
+      <h2>
+       A healthier environment today
+       <br/>
+       for a better tomorrow
+      </h2>
+      <p>
+       Turn the air, water, and climate measurements around you into a clear snapshot of environmental health, with practical next steps.
+      </p>
+      <button class="primary" onclick="showPage('calculator')">
+       🌿 &nbsp; Check Environment Health
+      </button>
+     </div>
+     <div class="hero-features">
+      <div class="feature">
+       <div class="fi">
+        ♻
+       </div>
+       <h4>
+        Air quality
+       </h4>
+       <p>
+        AQI and particles
+       </p>
+      </div>
+      <div class="feature">
+       <div class="fi">
+        💧
+       </div>
+       <h4>
+        Water quality
+       </h4>
+       <p>
+        Clean water matters
+       </p>
+      </div>
+      <div class="feature">
+       <div class="fi">
+        🌱
+       </div>
+       <h4>
+        Local conditions
+       </h4>
+       <p>
+        Climate and comfort
+       </p>
+      </div>
+      <div class="feature">
+       <div class="fi">
+        ▥
+       </div>
+       <h4>
+        Useful insights
+       </h4>
+       <p>
+        Clear score breakdown
+       </p>
+      </div>
+     </div>
+    </div>
+   </section>
+   <section class="page" id="calculator">
+    <div class="container">
+     <div class="title">
+      <h1>
+       Environment Health Calculator
+      </h1>
+      <p>
+       Enter measurements manually or load live environmental data for your current location.
+      </p>
+     </div>
+     <div class="card location-card">
+      <div>
+       <strong>
+        📍 Location-based automatic input
+       </strong>
+       <p id="locationStatus">
+        Click the button to allow location access and fill the live fields automatically.
+       </p>
+      </div>
+      <button class="primary" id="locationButton" type="button">
+       Use My Location
+      </button>
+     </div>
+     <div class="card calc-card">
+      <form id="calculatorForm">
+       <div class="form-grid">
+        <div class="input-group">
+         <div class="iconbox">
+          🌬
+         </div>
+         <div>
+          <label for="aqi">
+           AQI (0 - 500)
+          </label>
+          <input id="aqi" max="500" min="0" name="aqi" placeholder="Enter AQI" required="" step="any" type="number"/>
+         </div>
+        </div>
+        <div class="input-group">
+         <div class="iconbox">
+          🔊
+         </div>
+         <div>
+          <label for="noise">
+           Noise Level (dB)
+          </label>
+          <input id="noise" max="150" min="0" name="noise" placeholder="Enter noise level" required="" step="any" type="number"/>
+         </div>
+        </div>
+        <div class="input-group">
+         <div class="iconbox">
+          🌡
+         </div>
+         <div>
+          <label for="temp">
+           Temperature (&deg;C)
+          </label>
+          <input id="temp" max="60" min="-20" name="temp" placeholder="Enter temperature" required="" step="any" type="number"/>
+         </div>
+        </div>
+        <div class="input-group">
+         <div class="iconbox">
+          ♻
+         </div>
+         <div>
+          <label for="co2">
+           CO₂ Level (ppm)
+          </label>
+          <input id="co2" max="5000" min="300" name="co2" placeholder="Enter CO2 level" required="" step="any" type="number"/>
+         </div>
+        </div>
+        <div class="input-group">
+         <div class="iconbox">
+          💧
+         </div>
+         <div>
+          <label for="humidity">
+           Humidity (%)
+          </label>
+          <input id="humidity" max="100" min="0" name="humidity" placeholder="Enter humidity" required="" step="any" type="number"/>
+         </div>
+        </div>
+        <div class="input-group">
+         <div class="iconbox">
+          ☀
+         </div>
+         <div>
+          <label for="pm25">
+           PM2.5 (&micro;g/m&sup3;)
+          </label>
+          <input id="pm25" max="500" min="0" name="pm25" placeholder="Enter PM2.5" required="" step="any" type="number"/>
+         </div>
+        </div>
+        <div class="input-group">
+         <div class="iconbox">
+          ♒
+         </div>
+         <div>
+          <label for="water">
+           Water Quality (0 - 100)
+          </label>
+          <input id="water" max="100" min="0" name="water" placeholder="Enter water quality" required="" step="any" type="number"/>
+         </div>
+        </div>
+        <div class="input-group">
+         <div class="iconbox">
+          ☁
+         </div>
+         <div>
+          <label for="pm10">
+           PM10 (&micro;g/m&sup3;)
+          </label>
+          <input id="pm10" max="600" min="0" name="pm10" placeholder="Enter PM10" required="" step="any" type="number"/>
+         </div>
+        </div>
+       </div>
+       <button class="primary calc-btn" type="submit">
+        Calculate Health Score
+       </button>
+      </form>
+      <div class="notice" id="inputNotice">
+       ⓘ &nbsp; Enter valid values for all parameters. Higher pollution values will reduce the health score.
+      </div>
+     </div>
+    </div>
+   </section>
+   <section class="page" id="results">
+    <div class="container">
+     <div class="title">
+      <h1>
+       Results
+      </h1>
+      <p>
+       Your latest environmental health assessment.
+      </p>
+     </div>
+     <div class="results-layout">
+      <div class="card result-main">
+       <div class="score-area">
+        <div class="ring" id="resultRing">
+         <div class="ring-text">
+          <strong id="scoreNumber">
+           82
+          </strong>
+          <small>
+           /100
+          </small>
+         </div>
+        </div>
+        <div>
+         <div class="result-title">
+          Environment Health Score
+         </div>
+         <div class="good" id="scoreStatus">
+          Good
+         </div>
+         <p class="result-desc" id="scoreDescription">
+          The environment is in good condition. Keep it up!
+         </p>
+        </div>
+       </div>
+      </div>
+      <div class="card recommend">
+       <h3>
+        Recommendations
+       </h3>
+       <ul id="recommendationsList">
+       </ul>
+      </div>
+     </div>
+     <h3 style="margin:22px 0 10px;font-size:12px">
+      Parameter Details
+     </h3>
+     <div class="params" id="parameterDetails">
+     </div>
+     <div style="margin-top:18px">
+      <button class="primary" onclick="showPage('dashboard')">
+       View on Dashboard
+      </button>
+      <button class="primary" onclick="saveCurrent()" style="margin-left:8px;background:#fff;color:#087f4f;border:1px solid #bfe5d4">
+       Save to History
+      </button>
+     </div>
+    </div>
+   </section>
+   <section class="page" id="dashboard">
+    <div class="container">
+     <div class="title">
+      <h1>
+       Dashboard
+      </h1>
+      <p>
+       Overview of your saved assessments and latest parameter scores.
+      </p>
+     </div>
+     <div class="stats">
+      <div class="stat">
+       <small>
+        Average Score
+       </small>
+       <strong id="dashScore">
+        82
+       </strong>
+      </div>
+      <div class="stat">
+       <small>
+        Total Assessments
+       </small>
+       <strong id="dashTotal">
+        0
+       </strong>
+      </div>
+      <div class="stat">
+       <small>
+        Highest Score
+       </small>
+       <strong id="dashHigh">
+        82
+       </strong>
+      </div>
+      <div class="stat">
+       <small>
+        Lowest Score
+       </small>
+       <strong id="dashLow">
+        82
+       </strong>
+      </div>
+     </div>
+     <div class="chart-grid">
+      <div class="card chart">
+       <h3>
+        Latest parameter scores
+       </h3>
+       <div class="bars" id="bars">
+       </div>
+      </div>
+      <div class="card chart">
+       <h3>
+        Saved air quality scores
+       </h3>
+       <div class="linechart">
+        <svg aria-label="Air quality score history" id="trendChart" preserveaspectratio="none" role="img" viewbox="0 0 500 160">
+         <polyline fill="none" id="aqiTrend" points="" stroke="#2c9566" stroke-width="3">
+         </polyline>
+         <polyline fill="none" id="pmTrend" points="" stroke="#dc8650" stroke-width="3">
+         </polyline>
+        </svg>
+        <div class="chart-empty" id="trendEmpty">
+         Save an assessment to see your trend.
+        </div>
+       </div>
+       <div class="chart-legend">
+        <span>
+         <i class="legend-dot">
+         </i>
+         AQI score
+        </span>
+        <span>
+         <i class="legend-dot pm">
+         </i>
+         PM2.5 score
+        </span>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+   <section class="page" id="history">
+    <div class="container">
+     <div class="title">
+      <h1>
+       History
+      </h1>
+      <p>
+       Previous environmental records and calculations.
+      </p>
+     </div>
+     <div class="card" style="padding:12px;overflow:auto">
+      <table class="history-table">
+       <thead>
+        <tr>
+         <th>
+          Date &amp; Time
+         </th>
+         <th>
+          AQI
+         </th>
+         <th>
+          Temp
+         </th>
+         <th>
+          Hum
+         </th>
+         <th>
+          Water Quality
+         </th>
+         <th>
+          Noise
+         </th>
+         <th>
+          CO₂
+         </th>
+         <th>
+          PM2.5
+         </th>
+         <th>
+          PM10
+         </th>
+         <th>
+          Score
+         </th>
+         <th>
+          Status
+         </th>
+         <th>
+          Action
+         </th>
+        </tr>
+       </thead>
+       <tbody id="historyBody">
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </section>
+   <section class="page" id="about">
+    <div class="container">
+     <div class="title">
+      <h1>
+       About Project
+      </h1>
+      <p>
+       Understanding the purpose and functionality of this project.
+      </p>
+     </div>
+     <div class="about-grid">
+      <div class="card about-image">
+       🌍🌿
+      </div>
+      <div class="card about-content">
+       <h3>
+        Project Overview
+       </h3>
+       <p>
+        Environment Health Score is a web application that analyzes environmental parameters such as air quality, water quality, temperature, humidity and more to calculate an overall Environment Health Score. The system helps in monitoring environmental conditions and provides useful insights and recommendations for a healthier planet.
+       </p>
+       <br/>
+       <h3>
+        Key Features
+       </h3>
+       <ul>
+        <li>
+         Real-time environmental analysis
+        </li>
+        <li>
+         Environment Health Score from 0&ndash;100
+        </li>
+        <li>
+         Detailed parameter-wise results
+        </li>
+        <li>
+         Interactive dashboard and charts
+        </li>
+        <li>
+         History of past records
+        </li>
+        <li>
+         Responsive and user-friendly interface
+        </li>
+       </ul>
+      </div>
+     </div>
+     <div class="card" style="padding:20px;margin-top:18px">
+      <h3 style="font-size:13px;color:#087f4f">
+       Technologies Used
+      </h3>
+      <div class="tech-grid">
+       <div class="tech">
+        <b>
+         HTML5
+        </b>
+        <span>
+         Structure
+        </span>
+       </div>
+       <div class="tech">
+        <b>
+         CSS3
+        </b>
+        <span>
+         Design
+        </span>
+       </div>
+       <div class="tech">
+        <b>
+         JS
+        </b>
+        <span>
+         Logic
+        </span>
+       </div>
+       <div class="tech">
+        <b>
+         BS
+        </b>
+        <span>
+         Responsive UI
+        </span>
+       </div>
+       <div class="tech">
+        <b>
+         Node
+        </b>
+        <span>
+         Backend Ready
+        </span>
+       </div>
+       <div class="tech">
+        <b>
+         SQL
+        </b>
+        <span>
+         Database Ready
+        </span>
+       </div>
+       <div class="tech">
+        <b>
+         Chart
+        </b>
+        <span>
+         Visualization
+        </span>
+       </div>
+       <div class="tech">
+        <b>
+         API
+        </b>
+        <span>
+         Integration
+        </span>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+   <section class="page" id="contact">
+    <div class="container">
+     <div class="title">
+      <h1>
+       Contact / About Developer
+      </h1>
+      <p>
+       Get in touch for any queries or feedback.
+      </p>
+     </div>
+     <div class="contact-grid">
+      <div class="card contact-card">
+       <h3 style="font-size:13px;color:#087f4f;margin-bottom:15px">
+        Send a Message
+       </h3>
+       <form class="message-form" id="contactForm">
+        <div class="form-row">
+         <input id="contactName" placeholder="Your name" required=""/>
+         <input id="contactEmail" placeholder="Your email" required="" type="email"/>
+        </div>
+        <textarea id="contactMessage" placeholder="Your message" required=""></textarea>
+        <button class="primary send" type="submit">
+         Send Message
+        </button>
+       </form>
+      </div>
+      <div class="card quote">
+       <div class="earth">
+        🌍
+       </div>
+       <h3>
+        Together for a Greener Tomorrow
+       </h3>
+       <p>
+        Small steps make a big difference.
+       </p>
+      </div>
+     </div>
+    </div>
+   </section>
+   <section class="page" id="adminInbox">
+    <div class="container">
+     <div class="title">
+      <h1>
+       Admin Inbox
+      </h1>
+      <p>
+       Only the administrator can unlock messages submitted through Contact.
+      </p>
+     </div>
+     <div class="card admin-access">
+      <h3>
+       Administrator access
+      </h3>
+      <p class="message-meta">
+       Enter the admin password to view saved user messages.
+      </p>
+      <form id="adminAccessForm">
+       <input id="adminPassword" placeholder="Admin password" required="" type="password"/>
+       <button class="primary" type="submit">
+        Login
+       </button>
+      </form>
+      <div aria-live="polite" class="login-error" id="adminError" role="alert">
+      </div>
+     </div>
+     <div class="admin-messages" hidden="" id="adminMessages">
+     </div>
+    </div>
+   </section>
+   <section class="page" id="formula">
+    <div class="container">
+     <div class="title">
+      <h1>
+       Environment Health Score Calculation
+      </h1>
+      <p>
+       Score calculation method and project structure.
+      </p>
+     </div>
+     <div class="formula-grid">
+      <div class="card codebox">
+       <h3 style="font-size:13px;color:#087f4f;margin-bottom:12px">
+        Score Formula
+       </h3>
+       <pre>Score = &Sigma; (Parameter Score &times; Weight)
+
+AQI            0.20
+Temperature    0.10
+Humidity       0.08
+Water Quality  0.17
+Noise Level    0.10
+CO₂            0.10
+PM2.5          0.15
+PM10           0.10</pre>
+      </div>
+      <div class="card" style="padding:20px">
+       <h3 style="font-size:13px;color:#087f4f;margin-bottom:12px">
+        Status Range
+       </h3>
+       <table class="formula-table">
+        <tr>
+         <th>
+          Score Range
+         </th>
+         <th>
+          Status
+         </th>
+        </tr>
+        <tr>
+         <td>
+          80&ndash;100
+         </td>
+         <td>
+          🟢 Excellent
+         </td>
+        </tr>
+        <tr>
+         <td>
+          65&ndash;79
+         </td>
+         <td>
+          🟢 Good
+         </td>
+        </tr>
+        <tr>
+         <td>
+          50&ndash;64
+         </td>
+         <td>
+          🟡 Moderate
+         </td>
+        </tr>
+        <tr>
+         <td>
+          35&ndash;49
+         </td>
+         <td>
+          🟠 Poor
+         </td>
+        </tr>
+        <tr>
+         <td>
+          0&ndash;34
+         </td>
+         <td>
+          🔴 Very Poor
+         </td>
+        </tr>
+       </table>
+      </div>
+     </div>
+    </div>
+   </section>
+  </main>
+  <footer class="footer">
+   <span>
+    Environment Health Score
+   </span>
+   <span>
+    Clean Environment | Healthy Life | Sustainable Future
+   </span>
+  </footer>
+  <div aria-live="polite" class="toast" id="toast" role="status">
+  </div>
+  <script>
+   let current=null;
+const defaultData= {
+  aqi:45,noise:55,temp:26,co2:420,humidity:60,pm25:18,water:78,pm10:32
+}
+;
+function showPage(id, event) {
+  if (event) event.preventDefault();
+
+  const page = document.getElementById(id);
+  if (!page) {
+    console.warn("Page not found:", id);
+    showToast("This section could not be found.");
+    return;
+  }
+
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.toggle("active", section.id === id);
+  });
+
+  document.querySelectorAll(".navlinks a").forEach(link => {
+    if (link.getAttribute("href") === "#" + id) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
+
+  if (id === "history") renderHistory();
+  if (id === "dashboard") renderDashboard();
+
+  if (window.location.hash !== "#" + id) {
+    history.replaceState(null, "", "#" + id);
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function inverse(v,min,max) {
+  return Math.max(0,Math.min(100,(max-v)/(max-min)*100))
+}
+function direct(v,min,max) {
+  return Math.max(0,Math.min(100,(v-min)/(max-min)*100))
+}
+function statusFor(score) {
+  return score>=80?"Excellent":score>=65?"Good":score>=50?"Moderate":score>=35?"Poor":"Very Poor"
+}
+function calculate(d) {
+  const scores= {
+    aqi:inverse(d.aqi,0,500),
+    temp:100-Math.min(Math.abs(d.temp-24)/30*100,100),
+    humidity:100-Math.min(Math.abs(d.humidity-50)/50*100,100),
+    water:direct(d.water,0,100),
+    noise:inverse(d.noise,30,150),
+    co2:inverse(d.co2,350,5000),
+    pm25:inverse(d.pm25,0,500),
+    pm10:inverse(d.pm10,0,600)
+  }
+  ;
+  const w= {
+    aqi:.20,temp:.10,humidity:.08,water:.17,noise:.10,co2:.10,pm25:.15,pm10:.10
+  }
+  ;
+  let score=Object.keys(scores).reduce((s,k)=>s+scores[k]*w[k],0);
+  score=Math.round(score*100)/100;
+  let status=statusFor(score);
+  return {
+    score,status,scores
+  }
+  ;
+}
+function fillCalculator(data) {
+  const fields= {
+    aqi:data.aqi,noise:data.noise,temp:data.temp,co2:data.co2,humidity:data.humidity,pm25:data.pm25,water:data.water,pm10:data.pm10
+  }
+  ;
+  Object.entries(fields).forEach(([key,value])=> {
+    document.getElementById(key).value=Number(value).toFixed(key==="co2"?0:1)
+  }
+  );
+}
+async function useMyLocation() {
+  const button=document.getElementById("locationButton");
+  const status=document.getElementById("locationStatus");
+  if(!navigator.geolocation) {
+    status.textContent="Geolocation is not supported by this browser. Enter values manually.";
+    showToast("Geolocation is not supported.");
+    return
+  }
+  button.disabled=true;
+  button.textContent="Loading location...";
+  status.textContent="Requesting permission and loading nearby environmental data...";
+  navigator.geolocation.getCurrentPosition(async position=> {
+    const {
+      latitude,longitude
+    }
+    =position.coords;
+    try {
+      const weatherUrl=`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m&timezone=auto`;
+      const airUrl=`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi,pm2_5,pm10,carbon_dioxide&timezone=auto`;
+      const [weatherResponse,airResponse]=await Promise.all([fetch(weatherUrl),fetch(airUrl)]);
+      if(!weatherResponse.ok||!airResponse.ok)throw new Error("Live data unavailable");
+      const weather=await weatherResponse.json();
+      const air=await airResponse.json();
+      const data= {
+        aqi:air.current?.us_aqi??60,
+        noise:55,
+        temp:weather.current?.temperature_2m??24,
+        co2:air.current?.carbon_dioxide??500,
+        humidity:weather.current?.relative_humidity_2m??50,
+        pm25:air.current?.pm2_5??20,
+        water:78,
+        pm10:air.current?.pm10??35
+      }
+      ;
+      fillCalculator(data);
+      status.textContent=`Live data loaded for ${latitude.toFixed(4)}, ${longitude.toFixed(4)}. Water quality and noise use project defaults.`;
+      document.getElementById("inputNotice").textContent="ⓘ Live weather and air-quality values loaded. Water quality (78) and noise (55 dB) are project-model defaults.";
+      showToast("Location data loaded. Calculating score...");
+      document.getElementById("calculatorForm").requestSubmit();
+    } catch
+    (error) {
+      status.textContent="Live data could not be loaded. You can enter the values manually.";
+      showToast("Could not load live location data.");
+    } finally
+    {
+      button.disabled=false;
+      button.textContent="Refresh My Location";
+    }
+  }
+  ,error=> {
+    button.disabled=false;
+    button.textContent="Use My Location";
+    status.textContent=error.code===1?"Location permission was denied. Enter values manually.":"Location could not be read. Enter values manually.";
+    showToast(error.code===1?"Location permission was denied.":"Location could not be read.");
+  }
+  );
+}
+document.getElementById("locationButton").addEventListener("click",useMyLocation);
+function setResult(d) {
+  current=d;
+  const r=calculate(d);
+  document.getElementById("scoreNumber").textContent=r.score;
+  document.getElementById("scoreStatus").textContent=r.status;
+  document.getElementById("scoreDescription").textContent=
+  r.status==="Excellent"?"The environment is in excellent condition. Keep it up!":
+  r.status==="Good"?"The environment is in good condition. Keep it up!":
+  r.status==="Moderate"?"The environment shows moderate conditions. Consider improving key parameters.":
+  r.status==="Poor"?"Several environmental parameters need attention.":"The environmental conditions require significant improvement.";
+  const pct=Math.max(0,Math.min(100,r.score));
+  const scoreColor=r.score>=65?"#13a05d":r.score>=50?"#d5a331":r.score>=35?"#d77a3e":"#cf5252";
+  document.getElementById("resultRing").style.background=`conic-gradient(${scoreColor} 0 ${pct}%,#d8eee4 ${pct}% 100%)`;
+  document.getElementById("resultRing").setAttribute("aria-label",`Environment health score: ${r.score} out of 100`);
+  document.getElementById("scoreStatus").className="good status-"+r.status.toLowerCase().replace(" ","-");
+  const names=[
+  ["🌬","AQI",d.aqi,"0 - 500","aqi"],
+  ["🌡","Temperature",d.temp+" °C","-20 - 60","temp"],
+  ["💧","Humidity",d.humidity+" %","0 - 100","humidity"],
+  ["♒","Water Quality",d.water,"0 - 100","water"],
+  ["🔊","Noise Level",d.noise+" dB","0 - 150","noise"],
+  ["♻","CO₂ Level",d.co2+" ppm","300 - 5000","co2"],
+  ["☀","PM2.5",d.pm25+" µg/m³","0 - 500","pm25"],
+  ["☁","PM10",d.pm10+" µg/m³","0 - 600","pm10"]
+  ];
+  document.getElementById("parameterDetails").innerHTML=names.map(x=> {
+    const level=statusFor(r.scores[x[4]]).toLowerCase().replace(" ","-");
+    return`<div class="param"><div class="param-head">${x[0]} ${x[1]}</div><div class="param-value">${x[2]}</div><span class="pill status-${level}">Score ${r.scores[x[4]].toFixed(0)} / 100</span><div class="range">(${x[3]})</div></div>`;
+  }
+  ).join("");
+  const recommendations=[
+  {
+    key:"aqi",label:"Improve outdoor air quality and reduce exposure to polluted areas."
+  }
+  ,
+  {
+    key:"pm25",label:"Reduce fine-particle pollution; avoid smoke and improve ventilation."
+  }
+  ,
+  {
+    key:"pm10",label:"Limit dust and coarse-particle pollution where possible."
+  }
+  ,
+  {
+    key:"water",label:"Prioritize water treatment and routine water-quality checks."
+  }
+  ,
+  {
+    key:"noise",label:"Reduce prolonged noise exposure and identify quieter zones."
+  }
+  ,
+  {
+    key:"co2",label:"Improve ventilation and monitor indoor carbon-dioxide levels."
+  }
+  ,
+  {
+    key:"temp",label:"Add shade or cooling measures to reduce temperature stress."
+  }
+  ,
+  {
+    key:"humidity",label:"Improve ventilation or moisture control to bring humidity closer to a comfortable range."
+  }
+  ].filter(item=>r.scores[item.key]<70).sort((a,b)=>r.scores[a.key]-r.scores[b.key]).slice(0,4);
+  document.getElementById("recommendationsList").innerHTML=(recommendations.length?recommendations.map(item=>`<li>${item.label}</li>`):["All measured parameters are scoring well. Continue monitoring and keep up current practices."].map(item=>`<li>${item}</li>`)).join("");
+}
+document.getElementById("calculatorForm").addEventListener("submit",e=> {
+  e.preventDefault();
+  const f=new FormData(e.target);
+  const d= {
+    aqi:+f.get("aqi"),noise:+f.get("noise"),temp:+f.get("temp"),co2:+f.get("co2"),humidity:+f.get("humidity"),pm25:+f.get("pm25"),water:+f.get("water"),pm10:+f.get("pm10")
+  }
+  ;
+  setResult(d);
+  showPage("results");
+}
+);
+function readHistory() {
+  try {
+    const value=JSON.parse(localStorage.getItem("ehsHistory")||"[]");
+    return Array.isArray(value)?value:[];
+  } catch
+  (error) {
+    return [];
+  }
+}
+let toastTimer;
+function showToast(message) {
+  const toast=document.getElementById("toast");
+  toast.textContent=message;
+  toast.classList.add("visible");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.remove("visible"),2600);
+}
+const ADMIN_PASSWORD="admin123";
+
+function readMessages() {
+  try {
+    const messages=JSON.parse(localStorage.getItem("ehsMessages")||"[]");
+    return Array.isArray(messages)?messages:[];
+  } catch(error) {
+    return [];
+  }
+}
+
+function saveMessages(messages) {
+  localStorage.setItem("ehsMessages",JSON.stringify(messages));
+}
+
+function renderAdminMessages(rows) {
+  const messages=document.getElementById("adminMessages");
+  messages.innerHTML=rows.length?rows.map((message,index)=>`<article class="message-item"><h3>${escapeHTML(message.name)} &lt;${escapeHTML(message.email)}&gt;</h3><div class="message-meta">${escapeHTML(message.date)}</div><p>${escapeHTML(message.message)}</p><button class="delete" style="margin-top:12px" onclick="deleteMessage(${index})">Delete</button></article>`).join(""):"<div class=\"card message-item\">No user messages yet.</div>";
+  messages.hidden=false;
+}
+
+document.getElementById("contactForm").addEventListener("submit",event=> {
+  event.preventDefault();
+  const form=event.currentTarget;
+  const name=document.getElementById("contactName").value.trim();
+  const email=document.getElementById("contactEmail").value.trim();
+  const message=document.getElementById("contactMessage").value.trim();
+  if(!name||!email||!message) {
+    showToast("Please fill all fields.");
+    return;
+  }
+  const messages=readMessages();
+  messages.unshift({name:name,email:email,message:message,date:new Date().toLocaleString()});
+  try {
+    saveMessages(messages);
+    form.reset();
+    showToast("Message sent successfully. Admin can view it in Admin Inbox.");
+  } catch(error) {
+    showToast("Could not save the message in this browser.");
+  }
+});
+
+document.getElementById("adminAccessForm").addEventListener("submit",event=> {
+  event.preventDefault();
+  const password=document.getElementById("adminPassword").value;
+  const error=document.getElementById("adminError");
+  if(password!==ADMIN_PASSWORD) {
+    error.textContent="Incorrect admin password.";
+    document.getElementById("adminMessages").hidden=true;
+    return;
+  }
+  error.textContent="";
+  document.getElementById("adminPassword").value="";
+  renderAdminMessages(readMessages());
+  showToast("Admin inbox unlocked.");
+});
+
+function deleteMessage(index) {
+  const messages=readMessages();
+  if(!messages[index])return;
+  if(!confirm("Are you sure you want to delete this message?"))return;
+  messages.splice(index,1);
+  saveMessages(messages);
+  renderAdminMessages(messages);
+  showToast("Message deleted.");
+}
+
+function saveCurrent() {
+  if(!current)return;
+  const history=readHistory();
+  const r=calculate(current);
+  history.unshift( {
+    date:new Date().toLocaleString(),...current,score:r.score,status:r.status
+  }
+  );
+  try {
+    localStorage.setItem("ehsHistory",JSON.stringify(history.slice(0,50)));
+  } catch
+  (error) {
+    showToast("Could not save the assessment in this browser.");
+    return;
+  }
+  renderHistory();
+  renderDashboard();
+  showToast("Assessment saved to history.");
+}
+function renderHistory() {
+  const body=document.getElementById("historyBody");
+  const h=readHistory();
+  if(!h.length) {
+    body.innerHTML="<tr><td colspan='12'>No records available.</td></tr>";
+    return;
+  }
+  body.innerHTML=h.map((x,i)=>`<tr><td>${escapeHTML(x.date)}</td><td>${escapeHTML(x.aqi)}</td><td>${escapeHTML(x.temp)}</td><td>${escapeHTML(x.humidity)}</td><td>${escapeHTML(x.water)}</td><td>${escapeHTML(x.noise)}</td><td>${escapeHTML(x.co2)}</td><td>${escapeHTML(x.pm25)}</td><td>${escapeHTML(x.pm10)}</td><td><b>${escapeHTML(x.score)}</b></td><td><span class="pill">${escapeHTML(x.status)}</span></td><td><button class="delete" onclick="deleteRecord(${i})" aria-label="Delete assessment from ${escapeHTML(x.date)}">🗑</button></td></tr>`).join("");
+}
+function escapeHTML(value) {
+  const replacements = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  };
+  return String(value ?? "").replace(/[&<>"']/g, char => replacements[char]);
+}
+
+function deleteRecord(i){
+const h=readHistory();
+h.splice(i,1);
+localStorage.setItem("ehsHistory",JSON.stringify(h));
+renderHistory();
+renderDashboard();
+}
+
+function renderDashboard(){
+const h=readHistory();
+const scores=h.map(x=>Number(x.score??calculate(x).score)).filter(Number.isFinite);
+document.getElementById("dashScore").textContent=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):"—";
+document.getElementById("dashTotal").textContent=h.length;
+document.getElementById("dashHigh").textContent=scores.length?Math.max(...scores).toFixed(1):"—";
+document.getElementById("dashLow").textContent=scores.length?Math.min(...scores).toFixed(1):"—";
+const d=current||defaultData;
+const result=calculate(d);
+const labels={aqi:"AQI",temp:"Temp",humidity:"Humidity",water:"Water",noise:"Noise",co2:"CO₂",pm25:"PM2.5",pm10:"PM10"};
+const colors=["#2c9566","#73ad55","#4d98c4","#3c9ea0","#d98a53","#7394a5","#508fa1","#8baa59"];
+document.getElementById("bars").innerHTML = Object.entries(result.scores)
+  .map(([key, value], index) => `
+    <div class="bar"
+      title="${labels[key]}: ${value.toFixed(1)}%"
+      aria-label="${labels[key]} score ${value.toFixed(1)} percent"
+      style="height:${Math.max(4, value)}%;background:${colors[index]}">
+      <span>${labels[key]}</span>
+    </div>
+  `).join("");
+const trends=h.slice(0,8).reverse();
+const pointsFor=key=>trends.map((record,index)=>{
+const x=trends.length===1?250:index*500/(trends.length-1);
+const y=145-(calculate(record).scores[key]||0)*1.3;
+return`${x},${y}`;
+}).join(" ");
+document.getElementById("aqiTrend").setAttribute("points",pointsFor("aqi"));
+document.getElementById("pmTrend").setAttribute("points",pointsFor("pm25"));
+document.getElementById("trendEmpty").hidden=trends.length>0;
+}
+
+setResult(defaultData);
+renderHistory();
+renderDashboard();
+  
+window.addEventListener("hashchange", () => {
+  const id = window.location.hash.slice(1);
+  if (id && document.getElementById(id)?.classList.contains("page")) {
+    showPage(id);
+  }
+});
+</script>
+ </body>
+</html>
